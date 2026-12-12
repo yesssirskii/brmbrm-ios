@@ -7,8 +7,8 @@
 		<string>en</string>
 		<string>hr</string>
 	</array>
-	<key>JoyridrAPIURL</key>
-	<string>$(JOYRIDR_API_URL)</string>
+	<key>BrmBrmAPIURL</key>
+	<string>$(BRMBRM_API_URL)</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>BBHBartle-Regular.ttf</string>
