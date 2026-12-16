@@ -16,7 +16,7 @@ final class NotificationBadge {
     func refresh() async {
         if let count = try? await notifications.unreadCount() {
             unreadCount = count
-            await PushService.shared.setBadge(count)
+            PushService.shared.setBadge(count)
         }
     }
 
