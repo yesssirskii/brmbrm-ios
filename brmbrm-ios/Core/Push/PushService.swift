@@ -6,14 +6,14 @@ import UserNotifications
 /// and takes it back on logout so the phone stops getting the old account's pushes.
 @MainActor
 final class PushService {
-    static let shared = PushService()
+    static let shared = PushService(api: .shared)
 
     private let api: APIClient
     private let center = UNUserNotificationCenter.current()
     /// The token we last registered with the backend, so logout knows what to remove.
     private(set) var deviceToken: String?
 
-    init(api: APIClient = .shared) {
+    init(api: APIClient) {
         self.api = api
     }
 

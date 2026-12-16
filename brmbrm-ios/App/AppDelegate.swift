@@ -20,13 +20,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     /// A push while the app is open: still show the banner, and update the bell.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async
         -> UNNotificationPresentationOptions {
-        await PushRouter.shared.received()
+        PushRouter.shared.received()
         return [.banner, .list, .sound, .badge]
     }
 
     /// The user tapped a push: open the ride or chat it's about.
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let userInfo = response.notification.request.content.userInfo
-        await PushRouter.shared.opened(userInfo)
+        PushRouter.shared.opened(userInfo)
     }
 }
