@@ -8,6 +8,7 @@ struct NotificationsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var model = NotificationsModel()
     @State private var openedRide: OpenedRide?
+    @State private var confirmClear = false
     @Namespace private var rideTransition
 
     /// A ride opened from a notification. The notification's id is the zoom source.
@@ -34,14 +35,9 @@ struct NotificationsView: View {
             .background { RedGlow().ignoresSafeArea() }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if model.hasUnread {
+                if !model.items.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button(t("notifications.mark_all_read"), systemImage: "checkmark.circle") {
-                            Task {
-                                await model.markAllRead()
-                                await badge?.refresh()
-                            }
-                        }
+                        Button(t("notifications.clear")) { confirmClear = true }
                     }
                 }
                 ToolbarItem(placement: .cancellationAction) {
@@ -50,6 +46,17 @@ struct NotificationsView: View {
             }
             .refreshable { await model.load() }
             .task { await model.load() }
+            .alert(t("notifications.clear_confirm_title"), isPresented: $confirmClear) {
+                Button(t("common.cancel"), role: .cancel) {}
+                Button(t("notifications.clear"), role: .destructive) {
+                    Task {
+                        await model.clearAll()
+                        await badge?.refresh()
+                    }
+                }
+            } message: {
+                Text(t("notifications.clear_confirm_message"))
+            }
             .animation(.snappy, value: model.items)
             .alert(t("common.something_wrong"), isPresented: Binding(
                 get: { model.errorMessage != nil },

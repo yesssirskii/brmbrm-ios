@@ -69,7 +69,8 @@ final class ExploreModel {
     }
 
     func load() async {
-        if cars.isEmpty { state = .loading }
+        // Only on the very first load; during pull to refresh the swap cancelled the request (see RequestsModel).
+        if state == .idle { state = .loading }
         await loadNearby()
         await loadUnreadCount()
     }
@@ -87,6 +88,8 @@ final class ExploreModel {
             do {
                 cars = sorted(try await carsService.nearby(coordinate, radiusKm: radiusKm))
                 state = .loaded
+            } catch where error.isCancellation {
+                if state == .loading { state = .idle }
             } catch {
                 state = .failed(error.localizedDescription)
             }

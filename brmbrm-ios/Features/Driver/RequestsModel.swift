@@ -32,7 +32,9 @@ final class RequestsModel {
     }
 
     func load() async {
-        if requests.isEmpty && upcoming.isEmpty { state = .loading }
+        // The full-screen spinner is only for the very first load. Showing it during pull to refresh swapped
+        // the screen out from under the refresh, which cancelled the request.
+        if state == .idle { state = .loading }
         do {
             // All three requests run at the same time.
             async let pending = rides.list(.requests)
@@ -44,6 +46,9 @@ final class RequestsModel {
             upcoming = try await scheduled.filter { $0.status == .confirmed || $0.status == .inProgress }
             timedOut = await missed ?? timedOut
             state = .loaded
+        } catch where error.isCancellation {
+            // Not a real failure (the screen went away or the refresh was cancelled): keep what's shown.
+            if state == .loading { state = .idle }
         } catch {
             state = .failed(error.localizedDescription)
         }

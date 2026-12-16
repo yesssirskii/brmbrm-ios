@@ -19,7 +19,8 @@ struct NotificationsService {
         try await api.post("/api/notifications/\(notificationID.uuidString)/read")
     }
 
-    func markAllRead() async throws {
-        try await api.post("/api/notifications/read-all")
+    /// Deletes the whole inbox.
+    func clearAll() async throws {
+        try await api.delete("/api/notifications")
     }
 }

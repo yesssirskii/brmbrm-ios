@@ -45,6 +45,7 @@ struct ExploreView: View {
                         .padding(Theme.horizontalPadding)
                 }
             }
+            .tracksHomePull()
             .refreshable {
                 if isAdmin { await allCars.load() } else { await model.load() }
             }

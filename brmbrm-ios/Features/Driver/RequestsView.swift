@@ -75,6 +75,7 @@ struct RequestsView: View {
                 ChatButton(unreadCount: model.unreadMessages) { showChat = true }
                     .padding(Theme.horizontalPadding)
             }
+            .tracksHomePull()
             .refreshable { await model.load() }
             .task { await model.loadIfNeeded() }
             .alert(t("common.something_wrong"), isPresented: Binding(

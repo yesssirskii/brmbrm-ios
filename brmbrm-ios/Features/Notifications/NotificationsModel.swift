@@ -26,10 +26,6 @@ final class NotificationsModel {
         self.rides = rides
     }
 
-    var hasUnread: Bool {
-        items.contains { !$0.isRead }
-    }
-
     func load() async {
         do {
             let first = try await notifications.list(page: 1)
@@ -57,10 +53,12 @@ final class NotificationsModel {
         }
     }
 
-    func markAllRead() async {
-        for index in items.indices { items[index].isRead = true }
+    /// Empties the inbox right away; if the server says no, shows the error and reloads what's there.
+    func clearAll() async {
+        items = []
+        hasMore = false
         do {
-            try await notifications.markAllRead()
+            try await notifications.clearAll()
         } catch {
             errorMessage = error.localizedDescription
             await load()

@@ -30,6 +30,7 @@ struct CarReviewsView: View {
                 }
                 .ignoresSafeArea()
             }
+            .tracksHomePull()
             .refreshable { await model.load() }
             .task { await model.load() }
             .animation(.snappy, value: model.cars)
