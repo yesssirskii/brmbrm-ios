@@ -155,7 +155,9 @@
   },
   "notifications": {
     "title": "Notifications",
-    "mark_all_read": "Mark all read",
+    "clear": "Clear",
+    "clear_confirm_title": "Clear all notifications?",
+    "clear_confirm_message": "This deletes every notification in your inbox. It can't be undone.",
     "caught_up": "You're all caught up",
     "load_failed": "Couldn't load notifications",
     "empty": "No notifications yet",

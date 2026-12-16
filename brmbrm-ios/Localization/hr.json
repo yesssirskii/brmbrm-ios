@@ -156,7 +156,9 @@
   },
   "notifications": {
     "title": "Obavijesti",
-    "mark_all_read": "Označi sve kao pročitano",
+    "clear": "Očisti",
+    "clear_confirm_title": "Očistiti sve obavijesti?",
+    "clear_confirm_message": "Ovo briše sve obavijesti iz pretinca. Radnja se ne može poništiti.",
     "caught_up": "Nema novih obavijesti",
     "load_failed": "Obavijesti se nisu mogle učitati",
     "empty": "Još nema obavijesti",
