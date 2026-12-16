@@ -52,3 +52,13 @@ nonisolated struct ProblemDetails: Decodable {
     let code: String?
     let errors: [String: [String]]?
 }
+
+extension Error {
+    /// True when a request was stopped rather than failed: its task was cancelled (the screen went away, or a
+    /// pull to refresh was interrupted). Screens should keep what they show instead of showing an error.
+    var isCancellation: Bool {
+        if self is CancellationError { return true }
+        if let urlError = self as? URLError, urlError.code == .cancelled { return true }
+        return false
+    }
+}
