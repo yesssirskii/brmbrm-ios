@@ -10,6 +10,11 @@ struct HomeHeader: View {
     @State private var showProfile = false
     @State private var logOutAfterProfileCloses = false
     @Namespace private var headerTransition
+    @Environment(\.homePullDistance) private var pullDistance
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The wordmark's own width, and the width it may grow into (up to the gap before the bell).
+    @State private var wordmarkWidth: CGFloat = 0
+    @State private var wordmarkRoom: CGFloat = 0
 
     var body: some View {
         HStack(spacing: 10) {
@@ -17,8 +22,12 @@ struct HomeHeader: View {
                 .font(Theme.display(34))
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { wordmarkWidth = $0 }
+                .scaleEffect(wordmarkScale, anchor: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { wordmarkRoom = $0 }
+                .padding(.trailing, 26) // with the HStack spacing, the same 36pt minimum gap the Spacer gave
                 .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 16)
             if let badge {
                 CircleIconButton(systemImage: "bell", accessibilityLabel: t("notifications.title")) { showNotifications = true }
                     .overlay(alignment: .topTrailing) {
@@ -48,6 +57,42 @@ struct HomeHeader: View {
             })
             .navigationTransition(.zoom(sourceID: "profile", in: headerTransition))
         }
+    }
+
+    /// Pulling the screen down (pull to refresh) grows the wordmark from its left edge. It eases towards its
+    /// biggest size instead of growing forever, and never past the room it has, so it can't reach the bell.
+    private var wordmarkScale: CGFloat {
+        guard !reduceMotion, pullDistance > 0, wordmarkWidth > 0 else { return 1 }
+        let maxScale = min(1.3, (wordmarkRoom + 16) / wordmarkWidth)
+        guard maxScale > 1 else { return 1 }
+        return 1 + (maxScale - 1) * (1 - exp(-pullDistance / 90))
+    }
+}
+
+extension EnvironmentValues {
+    /// How far the home screen's scroll view is pulled down past its top, in points (0 at rest).
+    @Entry var homePullDistance: CGFloat = 0
+}
+
+/// Measures how far a home screen's scroll view is pulled down and passes it to the `HomeHeader` inside it.
+private struct HomePullTracker: ViewModifier {
+    @State private var pull: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                max(0, -(geometry.contentOffset.y + geometry.contentInsets.top))
+            } action: { _, newPull in
+                pull = newPull
+            }
+            .environment(\.homePullDistance, pull)
+    }
+}
+
+extension View {
+    /// Put on a home screen's `ScrollView` so its `HomeHeader` wordmark grows when pulled down.
+    func tracksHomePull() -> some View {
+        modifier(HomePullTracker())
     }
 }
 

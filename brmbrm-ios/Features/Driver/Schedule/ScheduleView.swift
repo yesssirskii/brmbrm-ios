@@ -81,6 +81,7 @@ struct ScheduleView: View {
                 ChatButton(unreadCount: model.unreadMessages) { showChat = true }
                     .padding(Theme.horizontalPadding)
             }
+            .tracksHomePull()
             .refreshable { await model.load() }
             .task { await model.load() }
             .animation(.snappy, value: model.days)

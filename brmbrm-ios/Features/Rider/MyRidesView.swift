@@ -52,6 +52,7 @@ struct MyRidesView: View {
                         .padding(Theme.horizontalPadding)
                 }
             }
+            .tracksHomePull()
             .refreshable {
                 if isAdmin { await allRides.load(model.view) } else { await model.load() }
             }
