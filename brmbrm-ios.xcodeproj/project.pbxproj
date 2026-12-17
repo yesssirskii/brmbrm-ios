@@ -456,7 +456,6 @@
 				INFOPLIST_KEY_CFBundleDisplayName = BrmBrm;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "BrmBrm uses the camera only if you choose to scan your card when paying.";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "BrmBrm connects to the development server on your Mac over Wi-Fi.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "BrmBrm uses your location to show sports cars and supercars near you.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -602,7 +601,6 @@
 				INFOPLIST_KEY_CFBundleDisplayName = BrmBrm;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "BrmBrm uses the camera only if you choose to scan your card when paying.";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "BrmBrm connects to the development server on your Mac over Wi-Fi.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "BrmBrm uses your location to show sports cars and supercars near you.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
