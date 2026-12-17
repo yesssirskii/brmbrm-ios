@@ -73,8 +73,13 @@ struct CarEditorView: View {
 
                     BookingSection(t("ride.driver.title")) {
                         VStack(spacing: 0) {
-                            EditorField(t("ride.price"), text: $model.pricePerHour, prompt: "180", suffix: "€/h")
+                            EditorField(t("cars.editor.price_joyride"), text: $model.pricePerHour, prompt: "180", suffix: "€/h")
                                 .keyboardType(.decimalPad)
+                            Text(t("cars.editor.price_joyride_note"))
+                                .font(.caption)
+                                .foregroundStyle(Theme.textSecondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.bottom, 8)
                             EditorDivider()
                             EditorField(t("cars.editor.price_per_km"), text: $model.pricePerKm, prompt: "2.50", suffix: "€/km")
                                 .keyboardType(.decimalPad)

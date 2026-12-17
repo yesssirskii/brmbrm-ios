@@ -61,8 +61,8 @@ final class CarEditorModel {
         zeroToHundred = car.zeroToHundredSeconds.map { "\($0)" } ?? ""
         topSpeed = car.topSpeedKmh.map(String.init) ?? ""
         seats = car.passengerSeats
-        pricePerHour = Self.text(car.pricePerHour)
-        pricePerKm = car.pricePerKm.map(Self.text) ?? ""
+        pricePerHour = "\(car.pricePerHour)"
+        pricePerKm = car.pricePerKm.map { "\($0)" } ?? ""
         description = car.description ?? ""
         licensePlate = car.licensePlate ?? ""
         isActive = car.isActive
@@ -232,11 +232,6 @@ final class CarEditorModel {
     private func fail(_ message: String) -> UpsertCarRequest? {
         errorMessage = message
         return nil
-    }
-
-    /// A saved price as the driver would type it: "2.5" / "2,5" in the app's language, never "2.4999999999".
-    private static func text(_ value: Decimal) -> String {
-        value.formatted(.number.grouping(.never).precision(.fractionLength(0...2)).locale(Localizer.shared.locale))
     }
 
     /// Accepts "3.4" and "3,4" (Croatian keyboards type a comma).

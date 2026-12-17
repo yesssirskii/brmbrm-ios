@@ -156,12 +156,7 @@ struct DriverCarRow: View {
                         .lineLimit(1)
                     CarStatusChip(car: car)
                 }
-                Text(priceText)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                Text("\(car.horsepower) \(t("cars.spec.hp")) · \(car.passengerSeats) \(t("cars.spec.seats", count: car.passengerSeats))")
+                Text("\(t("explore.price_per_hour", ["price": car.pricePerHour.price(car.currency)])) · \(car.horsepower) \(t("cars.spec.hp")) · \(car.passengerSeats) \(t("cars.spec.seats", count: car.passengerSeats))")
                     .font(.footnote)
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
@@ -177,13 +172,6 @@ struct DriverCarRow: View {
         .padding(.vertical, 8)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-    }
-
-    /// "180 €/h · 2,50 €/km": the per-km price only when destination rides are on.
-    private var priceText: String {
-        let perHour = t("explore.price_per_hour", ["price": car.pricePerHour.price(car.currency)])
-        guard let perKm = car.pricePerKm else { return perHour }
-        return "\(perHour) · \(t("explore.price_per_km", ["price": perKm.price(car.currency)]))"
     }
 }
 

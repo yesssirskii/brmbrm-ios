@@ -72,6 +72,27 @@ struct CarInfoSheet: View {
         .task { await model.load(carID: carID, driverID: driverID) }
     }
 
+    /// Only for cars offered for destination rides, so riders don't read the per-km price as the joyride price.
+    private func destinationPrice(_ perKm: Decimal, currency: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "mappin.and.ellipse")
+                .font(.title3)
+                .foregroundStyle(Theme.accentRed)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(t("booking.car_info.destination_price", ["price": perKm.price(currency)]))
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                Text(t("booking.car_info.destination_note"))
+                    .font(.caption)
+                    .foregroundStyle(Theme.textSecondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.cardRadius))
+        .accessibilityElement(children: .combine)
+    }
+
     private func content(car: CarDetail, driver: PublicDriverProfile) -> some View {
         VStack(alignment: .leading, spacing: 22) {
             photos(car)
@@ -92,6 +113,10 @@ struct CarInfoSheet: View {
                 SpecTile(systemImage: "person.2.fill", value: "\(car.passengerSeats)", label: t("cars.spec.seats", count: car.passengerSeats))
                 SpecTile(systemImage: "gearshift.layout.sixspeed", value: car.transmission.title, label: t("cars.spec.gearbox"))
                 SpecTile(systemImage: "eurosign", value: car.pricePerHour.price(car.currency), label: t("cars.spec.per_hour"))
+            }
+
+            if let perKm = car.pricePerKm {
+                destinationPrice(perKm, currency: car.currency)
             }
 
             if let description = car.description, !description.isEmpty {

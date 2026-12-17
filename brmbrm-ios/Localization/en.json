@@ -372,7 +372,9 @@
       "blocked_title": "Driver blocked",
       "blocked_message": "You won't see their cars any more. Pull to refresh Explore if they're still showing.",
       "driver": "Driver",
-      "verified": "Verified driver"
+      "verified": "Verified driver",
+      "destination_price": "{{price}} per km for destination rides",
+      "destination_note": "Joyrides are paid per hour. Destination rides are paid per km, from pickup to destination."
     },
     "new": {
       "title": "New ride",
@@ -528,7 +530,9 @@
       "review_note_edit": "Changing make, model, year or category sends the car back for review.",
       "cover": "Cover",
       "remove_photo": "Remove photo",
-      "price_per_km": "Price per km",
+      "price_joyride": "Joyride price",
+      "price_joyride_note": "Joyrides only: riders pay this per hour in the car.",
+      "price_per_km": "Destination ride price",
       "price_per_km_note": "Destination rides only: riders pay this per km from pickup to destination. Leave empty to turn destination rides off for this car.",
       "error_price_per_km": "Price per km should be between 0.10 and 100."
     }
@@ -591,7 +595,6 @@
   "explore": {
     "available_today": "Available today",
     "price_per_hour": "{{price}}/h",
-    "price_per_km": "{{price}}/km",
     "sort": {
       "distance": "Distance",
       "popularity": "Popularity",
