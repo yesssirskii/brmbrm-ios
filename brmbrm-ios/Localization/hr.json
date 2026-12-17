@@ -375,7 +375,9 @@
       "blocked_title": "Vozač blokiran",
       "blocked_message": "Više nećeš vidjeti njegove aute. Povuci Istraži prema dolje ako se još prikazuju.",
       "driver": "Vozač",
-      "verified": "Provjereni vozač"
+      "verified": "Provjereni vozač",
+      "destination_price": "{{price}} po km za vožnje do odredišta",
+      "destination_note": "Đir se plaća po satu. Vožnja do odredišta plaća se po km, od polaska do odredišta."
     },
     "new": {
       "title": "Nova vožnja",
@@ -534,7 +536,9 @@
       "review_note_edit": "Promjena marke, modela, godine ili kategorije ponovno šalje auto na pregled.",
       "cover": "Naslovna",
       "remove_photo": "Ukloni fotografiju",
-      "price_per_km": "Cijena po km",
+      "price_joyride": "Cijena đira",
+      "price_joyride_note": "Samo za đir: putnik plaća ovo po satu u autu.",
+      "price_per_km": "Cijena do odredišta",
       "price_per_km_note": "Samo za vožnje do odredišta: putnik plaća ovo po km od polaska do odredišta. Ostavi prazno da isključiš vožnje do odredišta za ovaj auto.",
       "error_price_per_km": "Cijena po km treba biti između 0,10 i 100."
     }
@@ -844,7 +848,7 @@
     }
   },
   "ride_type": {
-    "joyride": "Joyride",
+    "joyride": "Đir",
     "destination": "Vožnja do odredišta"
   },
   "route": {
