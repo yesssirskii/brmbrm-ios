@@ -591,6 +591,7 @@
   "explore": {
     "available_today": "Available today",
     "price_per_hour": "{{price}}/h",
+    "price_per_km": "{{price}}/km",
     "sort": {
       "distance": "Distance",
       "popularity": "Popularity",

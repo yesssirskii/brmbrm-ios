@@ -598,6 +598,7 @@
   "explore": {
     "available_today": "Dostupan danas",
     "price_per_hour": "{{price}}/h",
+    "price_per_km": "{{price}}/km",
     "sort": {
       "distance": "Udaljenost",
       "popularity": "Popularnost",
