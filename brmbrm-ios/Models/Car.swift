@@ -20,6 +20,9 @@ nonisolated struct CarSummary: Codable, Hashable, Identifiable {
     var pricePerKm: Decimal? = nil
 
     var name: String { "\(make) \(model)" }
+
+    /// Destination rides need a price per km; without one the car only takes joyrides.
+    var offersDestination: Bool { pricePerKm != nil }
 }
 
 nonisolated struct DriverSummary: Codable, Hashable, Identifiable {

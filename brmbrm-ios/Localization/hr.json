@@ -393,6 +393,7 @@
       "error_location_denied": "Dopusti pristup lokaciji da {{driver}} zna gdje te pokupiti ili odaberi drugo mjesto susreta.",
       "error_location_unavailable": "Lokacija nije pronađena. Pokušaj ponovno ili odaberi drugo mjesto susreta.",
       "ride_type": "Vrsta vožnje",
+      "joyrides_only": "Za ovaj auto dostupan je samo đir.",
       "route": "Ruta",
       "length_from_route": "Vožnja traje {{duration}}, prema ruti.",
       "pick_route_first": "Prvo odaberi kamo ideš. Slobodni termini ovise o trajanju vožnje.",
@@ -539,7 +540,8 @@
       "price_joyride": "Cijena đira",
       "price_joyride_note": "Samo za đir: putnik plaća ovo po satu u autu.",
       "price_per_km": "Cijena do odredišta",
-      "price_per_km_note": "Samo za vožnje do odredišta: putnik plaća ovo po km od polaska do odredišta. Ostavi prazno da isključiš vožnje do odredišta za ovaj auto.",
+      "price_per_km_note": "Samo za vožnje do odredišta: putnik plaća ovo po km od polaska do odredišta.",
+      "destination_hint": "Ako želiš nuditi vožnje do odredišta, unesi cijenu po km. Bez nje je ovaj auto dostupan samo za đir.",
       "error_price_per_km": "Cijena po km treba biti između 0,10 i 100."
     }
   },
@@ -602,6 +604,7 @@
   "explore": {
     "available_today": "Dostupan danas",
     "price_per_hour": "{{price}}/h",
+    "joyrides_only": "Samo đir",
     "sort": {
       "distance": "Udaljenost",
       "popularity": "Popularnost",
