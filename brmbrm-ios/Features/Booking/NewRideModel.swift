@@ -94,8 +94,7 @@ final class NewRideModel {
         return (0..<14).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
     }
 
-    /// Destination rides need a price per km on the car.
-    var offersDestination: Bool { car.car.pricePerKm != nil }
+    var offersDestination: Bool { car.car.offersDestination }
 
     var meetingOptions: [MeetingPointType] {
         rideType == .destination ? Self.destinationMeetingPoints : MeetingPointType.allCases

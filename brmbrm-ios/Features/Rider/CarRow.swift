@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// One car in the Explore list: photo, "BMW M4 G82", driver + availability dot, price · distance · rating.
+/// One car in the Explore list: photo, "BMW M4 G82", driver + availability dot, price · distance · rating,
+/// and a note when the car only takes joyrides.
 struct CarRow: View {
     let item: NearbyCar
 
@@ -28,6 +29,11 @@ struct CarRow: View {
                 Text(details)
                     .font(.footnote)
                     .foregroundStyle(Theme.textSecondary)
+                if !item.car.offersDestination {
+                    Label(t("explore.joyrides_only"), systemImage: "info.circle")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.textSecondary)
+                }
             }
 
             Spacer(minLength: 8)
@@ -55,7 +61,7 @@ extension NearbyCar {
     /// Fake row shown (blurred) while loading.
     static let placeholder = NearbyCar(
         car: CarSummary(id: UUID(), make: "Porsche", model: "911 GT3", year: 2023, color: "Blue", category: .sportsCar,
-                        horsepower: 510, passengerSeats: 1, pricePerHour: 180, currency: "EUR", photoUrl: nil),
+                        horsepower: 510, passengerSeats: 1, pricePerHour: 180, currency: "EUR", photoUrl: nil, pricePerKm: 2.4),
         driver: DriverSummary(id: UUID(), displayName: "Ivan K.", avatarUrl: nil, city: "Zagreb", isVerified: true,
                               ratingAverage: 4.9, ratingCount: 12),
         distanceKm: 2.3, approximateLatitude: 45.81, approximateLongitude: 15.98, isAvailableToday: true, nextAvailableAt: nil)

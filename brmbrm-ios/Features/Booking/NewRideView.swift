@@ -80,6 +80,10 @@ struct NewRideView: View {
                         ForEach(RideType.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
+                } else {
+                    Label(t("booking.new.joyrides_only"), systemImage: "info.circle")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.textSecondary)
                 }
 
                 if model.rideType == .destination {

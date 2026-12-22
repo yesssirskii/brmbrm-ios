@@ -390,6 +390,7 @@
       "error_location_denied": "Allow location access so {{driver}} knows where to pick you up, or choose another meeting option.",
       "error_location_unavailable": "Couldn't find your location. Try again, or choose another meeting option.",
       "ride_type": "Ride type",
+      "joyrides_only": "This car only has joyrides available.",
       "route": "Route",
       "length_from_route": "The ride takes {{duration}}, based on the route.",
       "pick_route_first": "Choose where you're going first. The free times depend on how long the drive takes.",
@@ -533,7 +534,8 @@
       "price_joyride": "Joyride price",
       "price_joyride_note": "Joyrides only: riders pay this per hour in the car.",
       "price_per_km": "Destination ride price",
-      "price_per_km_note": "Destination rides only: riders pay this per km from pickup to destination. Leave empty to turn destination rides off for this car.",
+      "price_per_km_note": "Destination rides only: riders pay this per km from pickup to destination.",
+      "destination_hint": "To offer destination rides, enter a price per km. Without it, this car is only available for joyrides.",
       "error_price_per_km": "Price per km should be between 0.10 and 100."
     }
   },
@@ -595,6 +597,7 @@
   "explore": {
     "available_today": "Available today",
     "price_per_hour": "{{price}}/h",
+    "joyrides_only": "Joyrides only",
     "sort": {
       "distance": "Distance",
       "popularity": "Popularity",
