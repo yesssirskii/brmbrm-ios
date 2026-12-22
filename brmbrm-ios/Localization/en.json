@@ -252,7 +252,7 @@
       "message": {
         "awaiting_payment": "Pay to send your request. The time slot is held for 15 minutes.",
         "requested": "{{driver}} will confirm soon. You won't be charged until then.",
-        "confirmed": "See you {{day}} at {{time}}. Free cancellation until 24 h before.",
+        "confirmed": "See you {{day}} at {{time}}. Free cancellation until 12 h before.",
         "in_progress": "Enjoy the {{car}}! Ends at {{time}}.",
         "completed_review": "Hope it was a blast. Let {{driver}} know how it went.",
         "completed": "Hope it was a blast!",
