@@ -4,7 +4,10 @@ enum AppConfig {
     /// Where the backend runs. Pick the scheme next to the Run button:
     /// - **BrmBrm Local**: the API on your Mac. The Simulator reaches it at `localhost`; a real iPhone
     ///   over Wi-Fi at the Mac's `.local` name.
-    /// - **BrmBrm Dev**: the Dev server on Railway. Release builds (TestFlight) use it too, for now.
+    /// - **BrmBrm Dev**: the Dev server on Railway. Its archives use the TestFlight configuration, so
+    ///   TestFlight testers stay on Dev too.
+    /// - **BrmBrm**: the production server (`https://api.brmbrmapp.com`), Release configuration. App Store
+    ///   builds are archived from this scheme.
     ///
     /// Each build configuration sets its address in `BRMBRM_API_URL` (target › Build Settings › User-Defined),
     /// which Info.plist passes to the app as `BrmBrmAPIURL`.
