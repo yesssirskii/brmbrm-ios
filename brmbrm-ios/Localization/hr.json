@@ -253,7 +253,7 @@
       "message": {
         "awaiting_payment": "Plati da pošalješ zahtjev. Termin je rezerviran 15 minuta.",
         "requested": "{{driver}} će uskoro potvrditi. Do tada ti ništa ne naplaćujemo.",
-        "confirmed": "Vidimo se {{day}} u {{time}}. Besplatno otkazivanje do 24 h prije.",
+        "confirmed": "Vidimo se {{day}} u {{time}}. Besplatno otkazivanje do 12 h prije.",
         "in_progress": "Uživaj u autu {{car}}! Završava u {{time}}.",
         "completed_review": "Nadamo se da je bilo odlično. Javi vozaču {{driver}} kako je bilo.",
         "completed": "Nadamo se da je bilo odlično!",
