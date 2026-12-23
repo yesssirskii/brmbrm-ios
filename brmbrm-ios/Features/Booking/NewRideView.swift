@@ -16,8 +16,8 @@ struct NewRideView: View {
         var id: String { rawValue }
     }
 
-    init(car: NearbyCar) {
-        _model = State(initialValue: NewRideModel(car: car))
+    init(car: NearbyCar, needsPickupPin: Bool = false) {
+        _model = State(initialValue: NewRideModel(car: car, needsPickupPin: needsPickupPin))
     }
 
     var body: some View {

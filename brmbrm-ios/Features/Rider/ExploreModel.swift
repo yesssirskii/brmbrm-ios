@@ -45,7 +45,10 @@ final class ExploreModel {
 
     private(set) var cars: [NearbyCar] = []
     private(set) var state: LoadState = .idle
-    private(set) var locationName = t("explore.locating")
+    /// The place the rider chose to search around. Nil: around the phone.
+    private(set) var place = SearchPlace.saved
+    private var phoneLocationName = t("explore.locating")
+    private var phoneCoordinate: CLLocationCoordinate2D?
     private(set) var unreadMessages = 0
     var sort: SortOption = .distance {
         didSet { cars = sorted(cars) }
@@ -54,7 +57,7 @@ final class ExploreModel {
 
     private let carsService: CarsService
     private let chat: ChatService
-    /// Where `locationName` was looked up, so small moves don't ask Apple Maps again.
+    /// Where `phoneLocationName` was looked up, so small moves don't ask Apple Maps again.
     private var namedLocation: CLLocation?
 
     init(carsService: CarsService = CarsService(), chat: ChatService = ChatService()) {
@@ -62,7 +65,31 @@ final class ExploreModel {
         self.chat = chat
     }
 
-    var locationLabel: String { "\(locationName), \(radiusKm) km" }
+    var locationLabel: String { "\(place?.name ?? phoneLocationName), \(radiusKm) km" }
+
+    /// Where the map for choosing a place opens: around the current search. Nil when there isn't one yet.
+    var pickerStart: PickedLocation? {
+        if let place { return PickedLocation(latitude: place.latitude, longitude: place.longitude, address: nil) }
+        return phoneCoordinate.map { PickedLocation(latitude: $0.latitude, longitude: $0.longitude, address: nil) }
+    }
+
+    func search(around picked: PickedLocation) async {
+        state = .loading
+        let city = await LocationProvider.place(at: picked.coordinate)?.city
+        let chosen = SearchPlace(latitude: picked.latitude, longitude: picked.longitude,
+                                 name: city ?? picked.address ?? t("location_picker.unknown_address"))
+        SearchPlace.saved = chosen
+        place = chosen
+        await load()
+    }
+
+    func searchAroundPhone() async {
+        guard place != nil else { return }
+        SearchPlace.saved = nil
+        place = nil
+        state = .loading
+        await load()
+    }
 
     func loadIfNeeded() async {
         if state == .idle { await load() }
@@ -76,21 +103,42 @@ final class ExploreModel {
     }
 
     private func loadNearby() async {
-        switch await LocationProvider.currentLocation() {
+        // A chosen place needs no location permission, so don't ask for it.
+        if let place {
+            await loadCars(around: place.coordinate)
+            return
+        }
+        let result = await LocationProvider.currentLocation()
+        // The rider chose a place while we were waiting: that search has taken over.
+        guard place == nil else { return }
+        switch result {
         case .denied:
             cars = []
-            locationName = t("explore.location_off_short")
+            phoneLocationName = t("explore.location_off_short")
             state = .locationOff
         case .unavailable:
             state = .locationUnavailable
         case let .found(coordinate):
+            phoneCoordinate = coordinate
             await updateLocationName(for: coordinate)
-            do {
-                cars = sorted(try await carsService.nearby(coordinate, radiusKm: radiusKm))
-                state = .loaded
-            } catch where error.isCancellation {
+            guard place == nil else { return }
+            await loadCars(around: coordinate)
+        }
+    }
+
+    private func loadCars(around coordinate: CLLocationCoordinate2D) async {
+        let searched = place
+        do {
+            let found = try await carsService.nearby(coordinate, radiusKm: radiusKm)
+            // Ignore the answer if the rider switched to another place meanwhile.
+            guard place == searched else { return }
+            cars = sorted(found)
+            state = .loaded
+        } catch {
+            guard place == searched else { return }
+            if error.isCancellation {
                 if state == .loading { state = .idle }
-            } catch {
+            } else {
                 state = .failed(error.localizedDescription)
             }
         }
@@ -100,7 +148,7 @@ final class ExploreModel {
     private func updateLocationName(for coordinate: CLLocationCoordinate2D) async {
         let location = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
         if let namedLocation, namedLocation.distance(from: location) < 1_000 { return }
-        locationName = await LocationProvider.place(at: coordinate)?.city ?? t("explore.near_you")
+        phoneLocationName = await LocationProvider.place(at: coordinate)?.city ?? t("explore.near_you")
         namedLocation = location
     }
 

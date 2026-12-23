@@ -12,7 +12,12 @@ final class SessionStore {
         case offline(String)
     }
 
-    private(set) var state: State = .loading
+    private(set) var state: State = .loading {
+        didSet {
+            // The next person to log in on this phone starts around their own location.
+            if state == .signedOut { SearchPlace.saved = nil }
+        }
+    }
     /// A message for the login screen to show once, e.g. after the account was deleted.
     var signedOutNotice: String?
 
