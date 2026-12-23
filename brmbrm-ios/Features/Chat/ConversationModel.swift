@@ -14,6 +14,8 @@ final class ConversationModel {
         let id = UUID()
         let body: String
         var failed = false
+        /// Why the server refused it (offensive language). Sending the same text again wouldn't help.
+        var rejection: String?
     }
 
     static let pageSize = 50
@@ -32,7 +34,11 @@ final class ConversationModel {
     private(set) var blockedByMe = false
     private(set) var isChangingBlock = false
     var errorMessage: String?
-    var draft = ""
+    var draft = "" {
+        didSet { if draft != oldValue { draftRejection = nil } }
+    }
+    /// Why the text in `draft` wasn't sent, shown above the message field until the text is changed.
+    private(set) var draftRejection: String?
 
     private let chat: ChatService
     private let moderation = ModerationService()
@@ -107,7 +113,7 @@ final class ConversationModel {
     }
 
     func retry(_ message: PendingMessage) async {
-        guard let index = pending.firstIndex(where: { $0.id == message.id }) else { return }
+        guard message.rejection == nil, let index = pending.firstIndex(where: { $0.id == message.id }) else { return }
         pending[index].failed = false
         await deliver(pending[index])
     }
@@ -161,15 +167,29 @@ final class ConversationModel {
             pending.removeAll { $0.id == message.id }
             append([sent])
         } catch {
-            if (error as? APIError)?.code == "blocked" {
-                // Blocked since the chat was opened: drop the message and show why instead.
-                pending.removeAll { $0.id == message.id }
-                await refreshConversation()
-                return
-            }
-            if let index = pending.firstIndex(where: { $0.id == message.id }) {
-                pending[index].failed = true
-            }
+            await handle(error, sending: message)
+        }
+    }
+
+    func handle(_ error: Error, sending message: PendingMessage) async {
+        let code = (error as? APIError)?.code
+        if code == "blocked" {
+            // Blocked since the chat was opened: drop the message and show why instead.
+            pending.removeAll { $0.id == message.id }
+            await refreshConversation()
+            return
+        }
+        let rejection = code == "objectionable_content" ? error.localizedDescription : nil
+        if let rejection, draft.isEmpty {
+            // Back into the message field, so it can be changed.
+            pending.removeAll { $0.id == message.id }
+            draft = message.body
+            draftRejection = rejection
+            return
+        }
+        if let index = pending.firstIndex(where: { $0.id == message.id }) {
+            pending[index].failed = true
+            pending[index].rejection = rejection
         }
     }
 

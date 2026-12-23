@@ -130,6 +130,7 @@
       "meeting_point_required": "Choose where you want to be picked up.",
       "not_found": "This doesn't exist any more.",
       "nothing_to_remove": "There's nothing left to remove for this report.",
+      "objectionable_content": "This contains language that isn't allowed on BrmBrm. Change it and try again.",
       "outside_service_area": "That's outside the area this driver picks up from.",
       "own_car": "You can't book your own car.",
       "payment_failed": "Payment failed.",

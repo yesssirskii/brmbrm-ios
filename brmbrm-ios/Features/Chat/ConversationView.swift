@@ -56,7 +56,17 @@ struct ConversationView: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                if model.canMessage { inputBar } else { blockedBar }
+                if model.canMessage {
+                    VStack(spacing: 8) {
+                        if let rejection = model.draftRejection {
+                            rejectionNote(rejection)
+                        }
+                        inputBar
+                    }
+                    .animation(.snappy, value: model.draftRejection)
+                } else {
+                    blockedBar
+                }
             }
             .sheet(item: $reportTarget) { target in
                 ReportSheet(target: target) { _ in Task { await model.didBlock() } }
@@ -142,13 +152,17 @@ struct ConversationView: View {
 
                 ForEach(model.pending) { message in
                     MessageBubble(text: message.body, isMine: true, time: nil,
-                                  status: message.failed ? .failed : .sending)
+                                  status: message.failed ? .failed(reason: message.rejection) : .sending)
                         .onTapGesture {
                             if message.failed { Task { await model.retry(message) } }
                         }
                         .contextMenu {
                             if message.failed {
-                                Button(t("common.try_again"), systemImage: "arrow.clockwise") { Task { await model.retry(message) } }
+                                if message.rejection == nil {
+                                    Button(t("common.try_again"), systemImage: "arrow.clockwise") { Task { await model.retry(message) } }
+                                } else {
+                                    Button(t("chat.copy"), systemImage: "doc.on.doc") { UIPasteboard.general.string = message.body }
+                                }
                                 Button(t("common.delete"), systemImage: "trash", role: .destructive) { model.discard(message) }
                             }
                         }
@@ -216,6 +230,15 @@ struct ConversationView: View {
         .animation(.snappy, value: model.canSend)
     }
 
+    /// Why the message that's back in the field wasn't sent.
+    private func rejectionNote(_ text: String) -> some View {
+        FormError(message: text)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 20))
+            .padding(.horizontal, 10)
+    }
+
     /// Takes the input bar's place when messaging isn't possible.
     private var blockedBar: some View {
         VStack(spacing: 8) {
@@ -244,7 +267,11 @@ struct ConversationView: View {
 
 /// One chat bubble. Mine: red, on the right. Theirs: grey, on the left.
 private struct MessageBubble: View {
-    enum Status { case sent, sending, failed }
+    enum Status: Equatable {
+        case sent, sending
+        /// The reason if the server refused the text; nil if it just didn't arrive and can be sent again.
+        case failed(reason: String?)
+    }
 
     let text: String
     let isMine: Bool
@@ -285,8 +312,8 @@ private struct MessageBubble: View {
             Text(t("chat.sending"))
                 .font(.caption2)
                 .foregroundStyle(Theme.textSecondary)
-        case .failed:
-            Label(t("chat.not_sent"), systemImage: "exclamationmark.circle.fill")
+        case let .failed(reason):
+            Label(reason ?? t("chat.not_sent"), systemImage: "exclamationmark.circle.fill")
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(Theme.accentRed)
         }
