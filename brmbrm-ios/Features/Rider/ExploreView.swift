@@ -10,6 +10,7 @@ struct ExploreView: View {
     /// What admins see instead of the nearby cars.
     @State private var allCars = AllCarsModel()
     @State private var showChat = false
+    @State private var choosingPlace = false
     /// The car whose booking sheet is open.
     @State private var selectedCar: NearbyCar?
     /// Ties each car row to its booking sheet, so the sheet zooms out of the row it was opened from.
@@ -63,8 +64,13 @@ struct ExploreView: View {
                 }
             }
             .sheet(item: $selectedCar, onDismiss: { Task { await model.load() } }) { item in
-                NewRideView(car: item)
+                NewRideView(car: item, needsPickupPin: model.place != nil)
                     .navigationTransition(.zoom(sourceID: item.id, in: rideTransition))
+            }
+            .sheet(isPresented: $choosingPlace) {
+                LocationPickerView(title: t("explore.choose_place_title"), initial: model.pickerStart) { picked in
+                    Task { await model.search(around: picked) }
+                }
             }
             .sheet(isPresented: $showChat, onDismiss: { Task { await model.loadUnreadCount() } }) {
                 InboxView()
@@ -80,8 +86,18 @@ struct ExploreView: View {
     private var riderContent: some View {
                     HStack(spacing: 14) {
                         Menu {
-                            Picker(t("explore.radius"), selection: $model.radiusKm) {
-                                ForEach(ExploreModel.radiusOptions, id: \.self) { Text("\($0) km") }
+                            Section {
+                                Button(t("explore.my_location"), systemImage: model.place == nil ? "checkmark" : "location") {
+                                    Task { await model.searchAroundPhone() }
+                                }
+                                Button(t("explore.choose_place"), systemImage: model.place == nil ? "mappin.and.ellipse" : "checkmark") {
+                                    choosingPlace = true
+                                }
+                            }
+                            Section(t("explore.radius")) {
+                                Picker(t("explore.radius"), selection: $model.radiusKm) {
+                                    ForEach(ExploreModel.radiusOptions, id: \.self) { Text("\($0) km") }
+                                }
                             }
                         } label: {
                             FilterPill(systemImage: "map", title: model.locationLabel)
@@ -135,6 +151,7 @@ struct ExploreView: View {
                 }
                 .buttonStyle(.primary)
                 .frame(width: 180)
+                choosePlaceButton
             }
         case .locationUnavailable:
             ContentUnavailableView {
@@ -145,12 +162,16 @@ struct ExploreView: View {
                 Button(t("common.try_again")) { Task { await model.load() } }
                     .buttonStyle(.primary)
                     .frame(width: 180)
+                choosePlaceButton
             }
         case .loaded where model.cars.isEmpty:
-            ContentUnavailableView(
-                t("explore.empty"),
-                systemImage: "car.side",
-                description: Text(t("explore.empty_message")))
+            ContentUnavailableView {
+                Label(t("explore.empty"), systemImage: "car.side")
+            } description: {
+                Text(t("explore.empty_message"))
+            } actions: {
+                choosePlaceButton
+            }
         case .loaded:
             LazyVStack(spacing: 6) {
                 ForEach(model.cars) { item in
@@ -164,6 +185,12 @@ struct ExploreView: View {
                 }
             }
         }
+    }
+
+    private var choosePlaceButton: some View {
+        Button(t("explore.choose_place")) { choosingPlace = true }
+            .buttonStyle(.secondary)
+            .frame(width: 180)
     }
 }
 

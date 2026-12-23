@@ -28,6 +28,8 @@ final class NewRideModel {
     static let durations = [30, 60, 90, 120, 180, 240]
 
     let car: NearbyCar
+    /// The rider found the car around another place, so where the phone is now can't be the pickup.
+    let needsPickupPin: Bool
 
     /// Days and times are shown in the driver's time zone, since that's where the ride happens.
     private(set) var timeZone: TimeZone = .current
@@ -72,8 +74,9 @@ final class NewRideModel {
     private let drivers: DriversService
     private let rides: RidesService
 
-    init(car: NearbyCar, cars: CarsService = CarsService(), drivers: DriversService = DriversService(), rides: RidesService = RidesService()) {
+    init(car: NearbyCar, needsPickupPin: Bool = false, cars: CarsService = CarsService(), drivers: DriversService = DriversService(), rides: RidesService = RidesService()) {
         self.car = car
+        self.needsPickupPin = needsPickupPin
         self.cars = cars
         self.drivers = drivers
         self.rides = rides
@@ -227,6 +230,10 @@ final class NewRideModel {
 
         var location = meetingPoint == .riderComesToDriver ? nil : meetingLocation
         if meetingPoint == .driverComesToRider && location == nil {
+            if needsPickupPin {
+                errorMessage = t("booking.new.error_pickup_pin")
+                return
+            }
             // No pin dropped: pick the rider up where they are now.
             switch await LocationProvider.currentLocation() {
             case let .found(coordinate):

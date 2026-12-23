@@ -56,6 +56,16 @@ final class NewRideModelTests: XCTestCase {
         XCTAssertEqual(model.quoteRequest?.pickupLatitude, 45.80)
     }
 
+    func testPickMeUpNeedsAPinWhenTheCarWasFoundAroundAnotherPlace() async {
+        let model = NewRideModel(car: car(pricePerKm: nil), needsPickupPin: true)
+        let start = Date(timeIntervalSince1970: 2_000_000_000)
+        model.selectedSlot = TimeSlot(startsAt: start, endsAt: start.addingTimeInterval(3600))
+        model.meetingPoint = .driverComesToRider
+        await model.requestRide()
+        XCTAssertEqual(model.errorMessage, t("booking.new.error_pickup_pin"))
+        XCTAssertNil(model.createdRide)
+    }
+
     func testRefundDeadlineIsTwelveHoursBeforeTheStart() {
         let model = NewRideModel(car: car(pricePerKm: nil))
         let start = Date(timeIntervalSince1970: 2_000_000_000)
