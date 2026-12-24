@@ -22,6 +22,7 @@ struct RequestSentView: View {
 
                 Text(ride.status == .awaitingPayment ? t("booking.sent.confirming_title") : t("booking.sent.title"))
                     .displayTitle(26)
+                    .multilineTextAlignment(.center)
 
                 Text(waitingText)
                     .font(.subheadline)

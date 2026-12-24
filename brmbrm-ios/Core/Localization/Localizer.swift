@@ -43,6 +43,7 @@ nonisolated final class Localizer: @unchecked Sendable {
         didSet {
             guard language != oldValue else { return }
             UserDefaults.standard.set(language.rawValue, forKey: Self.storageKey)
+            Self.tellSystem(language)
             let table = language == .en ? english : Self.load(language)
             lock.withLock { _strings = table }
         }
@@ -65,6 +66,14 @@ nonisolated final class Localizer: @unchecked Sendable {
         english = Self.load(.en)
         _strings = language == .en ? english : Self.load(language)
         self.language = language
+        if let saved { Self.tellSystem(saved) }
+    }
+
+    /// Stripe's payment sheet and iOS's own prompts take their language from the system's setting for this app,
+    /// not from our JSON files. iOS reads it at launch, so they follow a change the next time the app starts.
+    private static func tellSystem(_ language: AppLanguage) {
+        guard Locale.preferredLanguages.first?.hasPrefix(language.rawValue) != true else { return }
+        UserDefaults.standard.set([language.rawValue], forKey: "AppleLanguages")
     }
 
     /// The entry for a key in the current language, falling back to English.

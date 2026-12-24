@@ -252,6 +252,7 @@
   "ride": {
     "status": {
       "awaiting_payment": "Awaiting payment",
+      "confirming_payment": "Confirming payment",
       "requested": "Requested",
       "confirmed": "Confirmed",
       "in_progress": "In progress",
@@ -311,6 +312,7 @@
     "meeting_undecided": "{{title}}. Not decided yet.",
     "payment_status": {
       "pending": "Price · payment not finished",
+      "confirming": "Price · payment being confirmed",
       "authorized": "Price · held, not charged yet",
       "captured": "Price · paid",
       "voided": "Price · released, you weren't charged",

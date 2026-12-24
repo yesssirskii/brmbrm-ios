@@ -21,7 +21,8 @@ struct RideRow: View {
                         .font(.subheadline)
                         .foregroundStyle(Theme.textSecondary)
                         .lineLimit(1)
-                    StatusChip(status: ride.status, isTimedOut: ride.isTimedOut)
+                    StatusChip(status: ride.status, isTimedOut: ride.isTimedOut,
+                               isConfirmingPayment: RidePaymentFlow.confirming.contains(ride.id))
                 }
                 Text("\(ride.format(ride.startsAt, .dateTime.weekday(.abbreviated).day().month(.abbreviated))), \(ride.time(ride.startsAt)) · \(durationLabel(ride.durationMinutes)) · \(ride.price.price(ride.currency))")
                     .font(.footnote)

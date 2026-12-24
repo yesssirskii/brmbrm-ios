@@ -238,7 +238,7 @@ struct RideDetailView: View {
     private var paymentText: String {
         guard let payment = ride.payment else { return t("ride.price") }
         switch payment.status {
-        case .pending: return t("ride.payment_status.pending")
+        case .pending: return model.isConfirmingPayment ? t("ride.payment_status.confirming") : t("ride.payment_status.pending")
         case .authorized: return t("ride.payment_status.authorized")
         case .captured: return t("ride.payment_status.captured")
         case .voided: return t("ride.payment_status.voided")
@@ -261,7 +261,7 @@ private struct RideStatusBanner: View {
 
     private var title: String {
         switch ride.status {
-        case .awaitingPayment: t("ride.rider.banner.awaiting_payment")
+        case .awaitingPayment: isConfirmingPayment ? t("ride.status.confirming_payment") : t("ride.rider.banner.awaiting_payment")
         case .requested: t("ride.rider.banner.requested", ["driver": driverFirstName])
         case .confirmed: t("ride.rider.banner.confirmed")
         case .inProgress: t("ride.banner.in_progress")
