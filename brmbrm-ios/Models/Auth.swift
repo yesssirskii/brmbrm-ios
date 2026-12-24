@@ -23,6 +23,9 @@ nonisolated struct RegisterRequest: Encodable {
     let lastName: String
     let phoneNumber: String?
     let role: UserRole
+    /// Both come from the tick box on the sign-up screen; the backend stores when they were given.
+    let acceptedTerms: Bool
+    let confirmedAdult: Bool
 }
 
 nonisolated struct RefreshRequest: Encodable {

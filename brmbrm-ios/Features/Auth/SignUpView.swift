@@ -199,7 +199,7 @@ struct SignUpView: View {
                 do {
                     try await session.register(RegisterRequest(
                         email: trimmedEmail, username: cleanUsername, password: password, firstName: first, lastName: last,
-                        phoneNumber: nil, role: role))
+                        phoneNumber: nil, role: role, acceptedTerms: agreedToTerms, confirmedAdult: agreedToTerms))
                 } catch {
                     errorMessage = error.localizedDescription
                 }
