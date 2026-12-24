@@ -10,10 +10,17 @@ final class SessionStore {
         case signedIn(Me)
         /// We have tokens but couldn't reach the server at launch.
         case offline(String)
+
+        fileprivate var userID: UUID? {
+            if case let .signedIn(me) = self { return me.user.id }
+            return nil
+        }
     }
 
     private(set) var state: State = .loading {
         didSet {
+            // Notifications are written on the server, in the language it has for this account.
+            if let me, oldValue.userID != me.user.id { sendLanguage() }
             // The next person to log in on this phone starts around their own location.
             if state == .signedOut { SearchPlace.saved = nil }
         }
@@ -39,6 +46,13 @@ final class SessionStore {
         return nil
     }
 
+    /// Tells the server which language to write this account's notifications in. After signing in (and on every
+    /// launch), and when the language is changed in the profile. If it fails, the next launch sends it again.
+    func sendLanguage() {
+        let language = Localizer.shared.language.rawValue
+        Task { try? await auth.setLanguage(language) }
+    }
+
     /// On launch: if we have saved tokens, load the user; otherwise show login.
     func restore() async {
         guard tokens.current != nil else {
@@ -49,11 +63,13 @@ final class SessionStore {
         state = .loading
         do {
             state = .signedIn(try await auth.me())
-        } catch APIError.cannotConnect {
-            state = .offline(APIError.cannotConnect.localizedDescription)
-        } catch {
+        } catch let error as APIError where error.endsSession {
             tokens.clear()
             state = .signedOut
+        } catch {
+            // No connection, a server that's restarting, an answer we can't read: none of that says the login is
+            // wrong, so keep it and offer to try again.
+            state = .offline(error.localizedDescription)
         }
     }
 

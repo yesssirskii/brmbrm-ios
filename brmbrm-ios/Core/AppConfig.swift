@@ -29,9 +29,11 @@ enum AppConfig {
 
     /// The public website, which hosts the legal pages below. Change it here if the domain changes.
     static let websiteURL = URL(string: "https://brmbrmapp.com")!
-    /// The legal pages in the app's language: Croatian ones live under `/hr`.
+    /// The legal and support pages in the app's language: Croatian ones live under `/hr`.
     static var termsURL: URL { localizedPage("terms") }
     static var privacyURL: URL { localizedPage("privacy") }
+    /// Help and how to reach us.
+    static var supportURL: URL { localizedPage("support") }
 
     private static func localizedPage(_ page: String) -> URL {
         switch Localizer.shared.language {

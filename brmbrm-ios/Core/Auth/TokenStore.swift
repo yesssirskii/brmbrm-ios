@@ -15,10 +15,12 @@ final class TokenStore {
     /// Cached copy so we don't hit the Keychain on every request.
     private(set) var current: Tokens?
 
-    private let service = "com.joyridr.auth"
+    private let service: String
     private let account = "tokens"
 
-    init() {
+    /// Tests pass their own service, so they never touch the app's login.
+    init(service: String = "com.joyridr.auth") {
+        self.service = service
         current = load()
     }
 

@@ -185,7 +185,7 @@ struct DriverRideDetailView: View {
                          ? t("ride.driver.start_hint", ["name": model.riderFirstName])
                          : context.date >= ride.endsAt
                          ? t("ride.driver.start_too_late", ["name": model.riderFirstName])
-                         : t("ride.driver.start_from", ["time": model.startAvailableAt.localized(startFormat)]))
+                         : t("ride.driver.start_from", ["time": ride.format(model.startAvailableAt, startFormat)]))
                         .font(.caption)
                         .foregroundStyle(Theme.textSecondary)
                 default:
@@ -199,7 +199,7 @@ struct DriverRideDetailView: View {
                         } message: {
                             Text(t("ride.driver.finish_message", ["name": model.riderFirstName]))
                         }
-                    Text(t("ride.driver.ends_at", ["time": ride.endsAt.localized(date: .omitted, time: .shortened)]))
+                    Text(t("ride.driver.ends_at", ["time": ride.time(ride.endsAt)]))
                         .font(.caption)
                         .foregroundStyle(Theme.textSecondary)
                 }
@@ -214,7 +214,7 @@ struct DriverRideDetailView: View {
 
     /// "09:30" today, "Sat 09:30" on another day.
     private var startFormat: Date.FormatStyle {
-        Calendar.current.isDateInToday(model.startAvailableAt)
+        ride.calendar.isDateInToday(model.startAvailableAt)
             ? .dateTime.hour().minute()
             : .dateTime.weekday(.abbreviated).hour().minute()
     }
@@ -285,7 +285,7 @@ struct DriverRideDetailView: View {
     // MARK: Text
 
     private var whenText: String {
-        "\(ride.startsAt.localized(.dateTime.weekday(.wide).day().month(.wide))), \(ride.startsAt.localized(date: .omitted, time: .shortened))–\(ride.endsAt.localized(date: .omitted, time: .shortened))"
+        "\(ride.format(ride.startsAt, .dateTime.weekday(.wide).day().month(.wide))), \(ride.timeRange)"
     }
 
     private var paymentText: String {
@@ -351,10 +351,10 @@ private struct DriverRideBanner: View {
 
     /// "today", "tomorrow" or the weekday ("Saturday").
     private var dayText: String {
-        let calendar = Calendar.current
+        let calendar = ride.calendar
         if calendar.isDateInToday(ride.startsAt) { return t("common.today") }
         if calendar.isDateInTomorrow(ride.startsAt) { return t("common.tomorrow") }
-        return ride.startsAt.localized(.dateTime.weekday(.wide))
+        return ride.format(ride.startsAt, .dateTime.weekday(.wide))
     }
 
     private var title: String {
@@ -377,13 +377,13 @@ private struct DriverRideBanner: View {
             return t("ride.driver.message.awaiting_payment", ["name": riderFirstName])
         case .requested:
             if let respondBy = ride.respondBy {
-                return t("ride.driver.message.requested_until", ["time": respondBy.localized(.dateTime.weekday(.abbreviated).hour().minute()), "name": riderFirstName])
+                return t("ride.driver.message.requested_until", ["time": ride.format(respondBy, .dateTime.weekday(.abbreviated).hour().minute()), "name": riderFirstName])
             }
             return t("ride.driver.message.requested", ["name": riderFirstName])
         case .confirmed:
-            return t("ride.driver.message.confirmed", ["name": riderFirstName, "day": dayText, "time": ride.startsAt.localized(date: .omitted, time: .shortened), "start": startAvailableAt.localized(date: .omitted, time: .shortened)])
+            return t("ride.driver.message.confirmed", ["name": riderFirstName, "day": dayText, "time": ride.time(ride.startsAt), "start": ride.time(startAvailableAt)])
         case .inProgress:
-            return t("ride.driver.message.in_progress", ["time": ride.endsAt.localized(date: .omitted, time: .shortened)])
+            return t("ride.driver.message.in_progress", ["time": ride.time(ride.endsAt)])
         case .completed:
             return ride.canReview ? t("ride.driver.message.completed_review", ["name": riderFirstName]) : t("ride.driver.message.completed")
         case .declined:

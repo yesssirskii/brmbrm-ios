@@ -47,6 +47,11 @@ final class APIClient {
         try await send("PUT", path, body: body)
     }
 
+    /// For endpoints that return 204 No Content.
+    func put(_ path: String, body: any Encodable) async throws {
+        let _: EmptyResponse = try await send("PUT", path, body: body)
+    }
+
     func delete(_ path: String) async throws {
         let _: EmptyResponse = try await send("DELETE", path, body: nil)
     }

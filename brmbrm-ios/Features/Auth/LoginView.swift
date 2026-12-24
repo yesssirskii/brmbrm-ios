@@ -12,6 +12,7 @@ struct LoginView: View {
     @State private var errorMessage: String?
     @State private var notice: String?
     @FocusState private var focusedField: Field?
+    @Environment(\.dynamicTypeSize) private var textSize
 
     private enum Field { case email, password }
 
@@ -19,8 +20,9 @@ struct LoginView: View {
         ScrollView {
             VStack(spacing: 14) {
                 AuthHeader()
-                    .padding(.top, 110)
-                    .padding(.bottom, 44)
+                    // Moves up while typing, so the button isn't left behind the keyboard.
+                    .padding(.top, focusedField == nil ? 110 : 40)
+                    .padding(.bottom, focusedField == nil ? 44 : 24)
 
                 Text(t("auth.login.heading"))
                     .font(.headline)
@@ -60,14 +62,20 @@ struct LoginView: View {
                 Button(t("auth.login.button"), action: logIn)
                     .buttonStyle(.primary(isLoading: isLoading))
                     .disabled(isLoading)
+
+                // Large text needs the room, so there it scrolls with the form instead of lying over the button.
+                if textSize.isAccessibilitySize {
+                    footer.padding(.top, 8)
+                }
             }
             .padding(.horizontal, Theme.horizontalPadding)
             .animation(.default, value: errorMessage)
+            .animation(.default, value: focusedField == nil)
         }
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) {
             // Hidden while typing, otherwise it rides up with the keyboard and covers the form.
-            if focusedField == nil {
+            if focusedField == nil, !textSize.isAccessibilitySize {
                 footer
             }
         }

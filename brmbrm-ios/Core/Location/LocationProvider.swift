@@ -17,6 +17,8 @@ enum LocationProvider {
         let city: String?
         /// "Trg kralja Tomislava 5, Samobor"
         let address: String?
+        /// The zone the place is in, wherever the phone is.
+        var timeZone: TimeZone? = nil
     }
 
     /// Asks for permission the first time, then returns the current location.
@@ -41,7 +43,8 @@ enum LocationProvider {
         guard let request = MKReverseGeocodingRequest(location: location),
               let item = try? await request.mapItems.first else { return nil }
         return Place(city: item.addressRepresentations?.cityName,
-                     address: item.address?.shortAddress ?? item.address?.fullAddress)
+                     address: item.address?.shortAddress ?? item.address?.fullAddress,
+                     timeZone: item.timeZone)
     }
 
     private static func firstLocation() async -> Result {

@@ -33,6 +33,8 @@ nonisolated struct CreateRideRequest: Encodable {
     var destinationLatitude: Double? = nil
     var destinationLongitude: Double? = nil
     var destinationAddress: String? = nil
+    /// The price on the button. The backend refuses the booking ("price_changed") when it no longer matches.
+    var expectedPrice: Decimal? = nil
 }
 
 /// Body of `POST /api/rides/quote`: the price of a destination ride before booking.

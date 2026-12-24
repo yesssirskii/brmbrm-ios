@@ -40,9 +40,26 @@ final class BaseLocationModel {
                 longitude: coordinate.longitude,
                 city: place?.city,
                 address: place?.address,
-                timeZoneId: TimeZone.current.identifier)
+                timeZoneId: (place?.timeZone ?? .current).identifier)
             return await save(UpdateDriverProfileRequest(profile, base: base))
         }
+    }
+
+    /// Moves the base to a spot chosen on the map, for drivers who aren't there now or don't share their location.
+    func usePicked(_ location: PickedLocation, _ profile: DriverProfile) async -> Bool {
+        errorMessage = nil
+        isLocating = true
+        defer { isLocating = false }
+        let place = await LocationProvider.place(at: location.coordinate)
+        // Without a new zone the schedule's hours stay in the one it has.
+        let timeZoneId = place?.timeZone?.identifier ?? (profile.baseLatitude == nil ? TimeZone.current.identifier : profile.timeZoneId)
+        let base = UpdateDriverProfileRequest.Base(
+            latitude: location.latitude,
+            longitude: location.longitude,
+            city: place?.city,
+            address: location.address ?? place?.address,
+            timeZoneId: timeZoneId)
+        return await save(UpdateDriverProfileRequest(profile, base: base))
     }
 
     func setRadius(_ km: Int, _ profile: DriverProfile) async -> Bool {

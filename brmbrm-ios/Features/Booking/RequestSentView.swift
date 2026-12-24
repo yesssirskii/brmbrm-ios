@@ -20,7 +20,7 @@ struct RequestSentView: View {
                     .padding(26)
                     .glassEffect(.regular, in: Circle())
 
-                Text(t("booking.sent.title"))
+                Text(ride.status == .awaitingPayment ? t("booking.sent.confirming_title") : t("booking.sent.title"))
                     .displayTitle(26)
 
                 Text(waitingText)
@@ -65,6 +65,8 @@ struct RequestSentView: View {
     }
 
     private var waitingText: String {
+        // Paid, but the backend hasn't confirmed it yet; the booking sheet keeps asking.
+        if ride.status == .awaitingPayment { return t("booking.sent.confirming") }
         guard let respondBy = ride.respondBy else { return t("booking.sent.waiting_unknown") }
         return t("ride.rider.waiting_until", ["driver": ride.driver.displayName, "time": format(respondBy, .dateTime.weekday(.abbreviated).hour().minute())])
     }

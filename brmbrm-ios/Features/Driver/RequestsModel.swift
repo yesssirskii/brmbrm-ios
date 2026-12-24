@@ -27,10 +27,6 @@ final class RequestsModel {
         self.chat = chat
     }
 
-    func loadIfNeeded() async {
-        if state == .idle { await load() }
-    }
-
     func load() async {
         // The full-screen spinner is only for the very first load. Showing it during pull to refresh swapped
         // the screen out from under the refresh, which cancelled the request.
@@ -50,7 +46,8 @@ final class RequestsModel {
             // Not a real failure (the screen went away or the refresh was cancelled): keep what's shown.
             if state == .loading { state = .idle }
         } catch {
-            state = .failed(error.localizedDescription)
+            // A background refresh that fails keeps the list on screen.
+            if state != .loaded { state = .failed(error.localizedDescription) }
         }
         if let count = try? await chat.unreadCount() {
             unreadMessages = count

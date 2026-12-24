@@ -23,7 +23,7 @@ struct RideRow: View {
                         .lineLimit(1)
                     StatusChip(status: ride.status, isTimedOut: ride.isTimedOut)
                 }
-                Text("\(ride.startsAt.localized(.dateTime.weekday(.abbreviated).day().month(.abbreviated))), \(ride.startsAt.localized(date: .omitted, time: .shortened)) · \(durationLabel(ride.durationMinutes)) · \(ride.price.price(ride.currency))")
+                Text("\(ride.format(ride.startsAt, .dateTime.weekday(.abbreviated).day().month(.abbreviated))), \(ride.time(ride.startsAt)) · \(durationLabel(ride.durationMinutes)) · \(ride.price.price(ride.currency))")
                     .font(.footnote)
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)

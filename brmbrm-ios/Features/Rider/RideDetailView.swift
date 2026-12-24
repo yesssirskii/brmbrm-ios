@@ -27,7 +27,7 @@ struct RideDetailView: View {
                         subtitle: "\(ride.driver.displayName) · \(driverRatingText)",
                         onInfo: { showCarInfo = true })
 
-                    RideStatusBanner(ride: ride, driverFirstName: model.driverFirstName)
+                    RideStatusBanner(ride: ride, driverFirstName: model.driverFirstName, isConfirmingPayment: model.isConfirmingPayment)
 
                     BookingSection(t("ride.details")) {
                         VStack(alignment: .leading, spacing: 14) {
@@ -100,6 +100,7 @@ struct RideDetailView: View {
             .animation(.snappy, value: model.reviewSent)
         }
         .task { await model.refresh() }
+        .task(id: model.isConfirmingPayment) { await model.keepConfirmingPayment() }
         .sheet(isPresented: $showCarInfo) {
             CarInfoSheet(carID: ride.car.id, driverID: ride.driver.id)
         }
@@ -224,11 +225,11 @@ struct RideDetailView: View {
     }
 
     private var whenText: String {
-        "\(ride.startsAt.localized(.dateTime.weekday(.wide).day().month(.wide))), \(ride.startsAt.localized(date: .omitted, time: .shortened))–\(ride.endsAt.localized(date: .omitted, time: .shortened))"
+        "\(ride.format(ride.startsAt, .dateTime.weekday(.wide).day().month(.wide))), \(ride.timeRange)"
     }
 
     private var refundText: String {
-        let time = ride.refundDeadline.localized(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+        let time = ride.format(ride.refundDeadline, .dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
         return Date.now <= ride.refundDeadline
             ? t("ride.rider.free_cancel_until", ["time": time])
             : t("ride.rider.free_cancel_over", ["time": time])
@@ -252,6 +253,7 @@ struct RideDetailView: View {
 private struct RideStatusBanner: View {
     let ride: Ride
     let driverFirstName: String
+    var isConfirmingPayment = false
 
     var body: some View {
         StatusBanner(icon: ride.status.icon, color: ride.status.color, title: title, message: message)
@@ -274,16 +276,16 @@ private struct RideStatusBanner: View {
     private var message: String {
         switch ride.status {
         case .awaitingPayment:
-            return t("ride.rider.message.awaiting_payment")
+            return isConfirmingPayment ? t("booking.sent.confirming") : t("ride.rider.message.awaiting_payment")
         case .requested:
             if let respondBy = ride.respondBy {
-                return t("ride.rider.waiting_until", ["driver": driverFirstName, "time": respondBy.localized(.dateTime.weekday(.abbreviated).hour().minute())])
+                return t("ride.rider.waiting_until", ["driver": driverFirstName, "time": ride.format(respondBy, .dateTime.weekday(.abbreviated).hour().minute())])
             }
             return t("ride.rider.message.requested", ["driver": driverFirstName])
         case .confirmed:
-            return t("ride.rider.message.confirmed", ["day": ride.startsAt.localized(.dateTime.weekday(.wide)), "time": ride.startsAt.localized(date: .omitted, time: .shortened)])
+            return t("ride.rider.message.confirmed", ["day": ride.format(ride.startsAt, .dateTime.weekday(.wide)), "time": ride.time(ride.startsAt)])
         case .inProgress:
-            return t("ride.rider.message.in_progress", ["car": ride.car.name, "time": ride.endsAt.localized(date: .omitted, time: .shortened)])
+            return t("ride.rider.message.in_progress", ["car": ride.car.name, "time": ride.time(ride.endsAt)])
         case .completed:
             return ride.canReview ? t("ride.rider.message.completed_review", ["driver": driverFirstName]) : t("ride.rider.message.completed")
         case .declined:

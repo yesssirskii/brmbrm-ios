@@ -60,6 +60,9 @@ struct MyRidesView: View {
             .task(id: RidesKey(isAdmin: isAdmin, view: model.view)) {
                 if isAdmin { await allRides.load(model.view) } else { await model.load() }
             }
+            .refreshesRides {
+                if isAdmin { await allRides.load(model.view) } else { await model.load() }
+            }
             .animation(.snappy, value: model.view)
             .sheet(item: $selectedRide, onDismiss: { Task { await model.load() } }) { ride in
                 RideDetailView(ride: ride)

@@ -83,8 +83,8 @@ struct RideRequestCard: View {
 
     /// "Sat 1 Nov, 10:00 – 11:00 (60 min)"
     private var timeText: String {
-        let start = ride.startsAt.localized(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
-        let end = ride.endsAt.localized(date: .omitted, time: .shortened)
+        let start = ride.format(ride.startsAt, .dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+        let end = ride.time(ride.endsAt)
         return "\(start) – \(end) (\(durationLabel(ride.durationMinutes)))"
     }
 
@@ -113,9 +113,9 @@ struct UpcomingRideRow: View {
     var body: some View {
         HStack(spacing: 14) {
             VStack(spacing: 0) {
-                Text(ride.startsAt.localized(.dateTime.day()))
+                Text(ride.format(ride.startsAt, .dateTime.day()))
                     .font(.title2.weight(.bold))
-                Text(ride.startsAt.localized(.dateTime.month(.abbreviated)))
+                Text(ride.format(ride.startsAt, .dateTime.month(.abbreviated)))
                     .font(.caption.weight(.semibold))
                     .textCase(.uppercase)
                     .foregroundStyle(Theme.accentRed)
@@ -125,7 +125,7 @@ struct UpcomingRideRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(ride.car.name)
                     .font(.headline)
-                Text("\(ride.rider.displayName) · \(ride.startsAt.localized(date: .omitted, time: .shortened))")
+                Text("\(ride.rider.displayName) · \(ride.time(ride.startsAt))")
                     .font(.subheadline)
                     .foregroundStyle(Theme.textSecondary)
             }

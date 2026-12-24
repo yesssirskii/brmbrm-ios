@@ -34,6 +34,8 @@ final class PushRouter {
 
     /// Set when a push is tapped; the root view opens it once someone is signed in.
     var pending: PushRoute?
+    /// Goes up with every tapped push, so a second push about the same ride counts as a new tap.
+    private(set) var tapCount = 0
     /// Goes up every time a push arrives while the app is open.
     private(set) var receivedCount = 0
 
@@ -47,7 +49,10 @@ final class PushRouter {
         if let value = userInfo["notificationId"] as? String, let id = UUID(uuidString: value) {
             Task { try? await notifications.markRead(id) }
         }
-        pending = PushRoute(userInfo: userInfo)
+        if let route = PushRoute(userInfo: userInfo) {
+            pending = route
+            tapCount += 1
+        }
         received()
     }
 }

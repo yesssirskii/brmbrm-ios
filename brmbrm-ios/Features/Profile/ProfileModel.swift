@@ -3,12 +3,13 @@ import Observation
 import PhotosUI
 import SwiftUI
 
-/// Changes the logged-in user's profile picture and username. Both return true when saved,
+/// Changes the logged-in user's profile picture, username and phone number. All return true when saved,
 /// so the view can reload the session and show the new values everywhere.
 @Observable
 final class ProfileModel {
     private(set) var isUploadingAvatar = false
     private(set) var isSavingUsername = false
+    private(set) var isSavingPhone = false
     private(set) var isDeletingAccount = false
     var errorMessage: String?
 
@@ -49,6 +50,26 @@ final class ProfileModel {
         defer { isSavingUsername = false }
         do {
             _ = try await profile.update(UpdateMeRequest(user, username: username))
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
+    /// An empty number removes it.
+    func changePhone(to text: String, for user: User) async -> Bool {
+        let phone = PhoneNumber.normalize(text)
+        guard phone != user.phoneNumber else { return false }
+        guard phone.map(PhoneNumber.isValid) ?? true else {
+            errorMessage = t("profile.error_phone")
+            return false
+        }
+        errorMessage = nil
+        isSavingPhone = true
+        defer { isSavingPhone = false }
+        do {
+            _ = try await profile.update(UpdateMeRequest(user, phoneNumber: .some(phone)))
             return true
         } catch {
             errorMessage = error.localizedDescription
