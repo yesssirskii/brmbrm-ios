@@ -11,8 +11,8 @@ enum APIError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case let .server(_, message, code, fieldErrors):
-            Self.serverMessage(message, code: code, fieldErrors: fieldErrors)
+        case let .server(status, message, code, fieldErrors):
+            Self.serverMessage(message, status: status, code: code, fieldErrors: fieldErrors)
         case .cannotConnect:
             #if DEBUG
             t("errors.cannot_connect_debug", ["url": AppConfig.apiBaseURL.absoluteString])
@@ -28,15 +28,30 @@ enum APIError: LocalizedError {
 
     /// The backend writes its messages in English. In English they're shown as they are (they're the most
     /// specific, e.g. with distances or limits); in another language the error code is looked up in
-    /// `errors.server.<code>`, falling back to the English message for codes without a translation.
-    private static func serverMessage(_ message: String, code: String?, fieldErrors: [String: [String]]) -> String {
+    /// `errors.server.<code>`, falling back to a general message rather than an English one.
+    private static func serverMessage(_ message: String, status: Int, code: String?, fieldErrors: [String: [String]]) -> String {
         let localizer = Localizer.shared
+        // Without a code it isn't our backend's own answer but something like "Bad Gateway": say it plainly.
+        if status == 429 { return t("errors.too_many_requests") }
+        if status >= 500 && code == nil { return t("errors.server_unavailable") }
         if localizer.language != .en {
             if let code, let translated = localizer.translation("errors.server.\(code)") { return translated }
             if !fieldErrors.isEmpty { return t("errors.validation") }
+            return t("errors.generic")
         }
         // For validation errors, the first field message is more useful than the generic title.
         return fieldErrors.values.first?.first ?? message
+    }
+
+    /// The server says this login no longer counts (expired, banned, deleted), as opposed to a request that
+    /// merely didn't work out.
+    var endsSession: Bool {
+        switch self {
+        case .sessionExpired: true
+        // A 403 or 404 only counts with our backend's code: hosting that's down can answer those too.
+        case let .server(status, _, code, _): status == 401 || ([403, 404].contains(status) && code != nil)
+        case .cannotConnect, .invalidResponse: false
+        }
     }
 
     var code: String? {

@@ -22,6 +22,8 @@ struct FormTextField: View {
             }
             .focused($isFocused)
             .foregroundStyle(Theme.textPrimary)
+            // The prompt disappears once something is typed, and VoiceOver would then read a field with no name.
+            .accessibilityLabel(placeholder)
 
             if isSecure {
                 Button {

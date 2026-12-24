@@ -120,6 +120,36 @@ nonisolated struct Ride: Codable, Hashable, Identifiable {
     /// Only for the ride's driver.
     var earnings: RideEarnings? = nil
 
+    /// The driver's time zone, where the ride happens.
+    var timeZoneId: String? = nil
+
+    var timeZone: TimeZone { timeZoneId.flatMap(TimeZone.init(identifier:)) ?? .current }
+
+    /// A time of this ride as the clock shows it where the ride happens, wherever the phone is.
+    func format(_ date: Date, _ style: Date.FormatStyle) -> String {
+        var style = style
+        style.timeZone = timeZone
+        return date.localized(style)
+    }
+
+    /// For "today" and "tomorrow" where the ride happens.
+    var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar
+    }
+
+    /// "10:00"
+    func time(_ date: Date) -> String { format(date, .dateTime.hour().minute()) }
+
+    /// "10:00–11:00", and whose time that is when the phone's clock says something else.
+    var timeRange: String {
+        let range = "\(time(startsAt))–\(time(endsAt))"
+        guard timeZone.secondsFromGMT(for: startsAt) != TimeZone.current.secondsFromGMT(for: startsAt) else { return range }
+        let city = timeZone.identifier.split(separator: "/").last.map { $0.replacingOccurrences(of: "_", with: " ") } ?? timeZone.identifier
+        return "\(range) (\(t("ride.time_zone", ["place": city])))"
+    }
+
     var rideType: RideType { type ?? .joyride }
     var isDestination: Bool { rideType == .destination }
 

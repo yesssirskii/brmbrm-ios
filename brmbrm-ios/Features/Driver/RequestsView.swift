@@ -77,7 +77,10 @@ struct RequestsView: View {
             }
             .tracksHomePull()
             .refreshable { await model.load() }
-            .task { await model.loadIfNeeded() }
+            // Requests have a deadline, so they're fetched again every time this could have become old: the tab
+            // is shown, the app comes back, or a push arrives.
+            .task { await model.load() }
+            .refreshesRides { await model.load() }
             .alert(t("common.something_wrong"), isPresented: Binding(
                 get: { model.actionError != nil },
                 set: { if !$0 { model.actionError = nil } })

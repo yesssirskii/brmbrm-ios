@@ -356,6 +356,7 @@ struct StarRatingPicker: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(t("reviews.stars", count: star))
+                .accessibilityAddTraits(star == rating ? .isSelected : [])
             }
         }
     }

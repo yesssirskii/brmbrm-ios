@@ -6,6 +6,13 @@ struct BaseLocationSection: View {
 
     @Environment(SessionStore.self) private var session
     @State private var model = BaseLocationModel()
+    @State private var picking = false
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    private var currentBase: PickedLocation? {
+        guard let latitude = driver.baseLatitude, let longitude = driver.baseLongitude else { return nil }
+        return PickedLocation(latitude: latitude, longitude: longitude, address: driver.baseAddress)
+    }
 
     var body: some View {
         BookingSection(t("base_location.title")) {
@@ -22,7 +29,7 @@ struct BaseLocationSection: View {
                     Text(t("base_location.radius"))
                         .font(.subheadline)
                         .foregroundStyle(Theme.textSecondary)
-                    HStack(spacing: 8) {
+                    LazyVGrid(columns: ChipStyle.gridColumns(textSize, minimum: 64), spacing: 8) {
                         ForEach(BaseLocationModel.radiusOptions, id: \.self) { km in
                             Button("\(km) km") {
                                 Task { if await model.setRadius(km, driver) { await session.reloadMe() } }
@@ -45,9 +52,17 @@ struct BaseLocationSection: View {
                     }
                 }
                 .buttonStyle(.primary)
+
+                Button(t("base_location.choose_on_map"), systemImage: "map") { picking = true }
+                    .buttonStyle(.secondary)
             }
             .disabled(model.isBusy)
             .animation(.snappy, value: model.errorMessage)
+            .sheet(isPresented: $picking) {
+                LocationPickerView(title: t("base_location.title"), initial: currentBase) { picked in
+                    Task { if await model.usePicked(picked, driver) { await session.reloadMe() } }
+                }
+            }
         }
     }
 }

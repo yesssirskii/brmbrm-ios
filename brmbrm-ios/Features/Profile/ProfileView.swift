@@ -15,6 +15,8 @@ struct ProfileView: View {
     @State private var avatarItem: PhotosPickerItem?
     @State private var editingUsername = false
     @State private var newUsername = ""
+    @State private var editingPhone = false
+    @State private var newPhone = ""
     @State private var confirmDelete = false
     @State private var deletePassword = ""
 
@@ -59,7 +61,17 @@ struct ProfileView: View {
                                     .disabled(model.isSavingUsername)
                                 }
                                 LabeledValue(label: t("auth.email"), value: me.user.email)
-                                LabeledValue(label: t("profile.phone"), value: me.user.phoneNumber ?? t("profile.not_added"))
+                                HStack {
+                                    LabeledValue(label: t("profile.phone"), value: me.user.phoneNumber ?? t("profile.not_added"))
+                                    Spacer()
+                                    Button(me.user.phoneNumber == nil ? t("profile.add") : t("profile.change")) {
+                                        newPhone = me.user.phoneNumber ?? ""
+                                        editingPhone = true
+                                    }
+                                    .buttonStyle(ChipStyle(isSelected: false))
+                                    .disabled(model.isSavingPhone)
+                                    .accessibilityLabel(t("profile.change_phone"))
+                                }
                                 LabeledValue(label: t("profile.member_since"), value: me.user.createdAt.localized(.dateTime.month(.wide).year()))
                             }
                         }
@@ -113,7 +125,10 @@ struct ProfileView: View {
                         // Switches the whole app at once; the choice is remembered (see Localizer).
                         Picker(t("profile.language"), selection: Binding(
                             get: { Localizer.shared.language },
-                            set: { Localizer.shared.language = $0 })
+                            set: {
+                                Localizer.shared.language = $0
+                                session.sendLanguage()
+                            })
                         ) {
                             ForEach(AppLanguage.allCases) { language in
                                 Text(language.nativeName).tag(language)
@@ -122,8 +137,9 @@ struct ProfileView: View {
                         .pickerStyle(.segmented)
                     }
 
-                    BookingSection(t("profile.legal")) {
+                    BookingSection(t("profile.help_legal")) {
                         VStack(alignment: .leading, spacing: 14) {
+                            LegalLinkRow(title: t("profile.support"), systemImage: "questionmark.circle", url: AppConfig.supportURL)
                             LegalLinkRow(title: t("profile.terms"), systemImage: "doc.text", url: AppConfig.termsURL)
                             LegalLinkRow(title: t("profile.privacy"), systemImage: "lock.shield", url: AppConfig.privacyURL)
                         }
@@ -196,6 +212,18 @@ struct ProfileView: View {
                 }
             } message: {
                 Text(Username.rules)
+            }
+            .alert(t("profile.change_phone"), isPresented: $editingPhone) {
+                TextField(t("profile.phone"), text: $newPhone)
+                    .keyboardType(.phonePad)
+                    .textContentType(.telephoneNumber)
+                Button(t("common.cancel"), role: .cancel) {}
+                Button(t("common.save")) {
+                    guard let user = session.me?.user else { return }
+                    Task { if await model.changePhone(to: newPhone, for: user) { await session.reloadMe() } }
+                }
+            } message: {
+                Text(t("profile.phone_message"))
             }
             .onChange(of: avatarItem) {
                 guard let item = avatarItem else { return }

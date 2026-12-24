@@ -26,7 +26,16 @@ struct AuthService {
         try? await api.post("/api/auth/logout", body: RefreshRequest(refreshToken: refreshToken), authorized: false)
     }
 
+    /// The language the server writes this user's notifications in.
+    func setLanguage(_ language: String) async throws {
+        try await api.put("/api/me/language", body: LanguageRequest(language: language))
+    }
+
     func me() async throws -> Me {
         try await api.get("/api/me")
     }
+}
+
+nonisolated struct LanguageRequest: Encodable {
+    let language: String
 }

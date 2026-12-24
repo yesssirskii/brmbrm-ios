@@ -10,15 +10,23 @@ import UIKit
 ///    Stripe's webhook does the same on the server, so whichever is first wins.
 struct RidePaymentFlow {
     enum Outcome {
-        /// The money is held. The ride is usually "requested" now; it can still say "awaitingPayment"
-        /// for a moment if Stripe is slow, and the webhook finishes it.
+        /// The money is held and the driver has the request.
         case paid(Ride)
+        /// Stripe took the payment, but our backend hasn't confirmed it yet (bad connection, or Stripe is slow).
+        /// The money is held, so never call this a failure, cancel the ride or offer to pay again: keep asking.
+        /// The ride is nil when the backend couldn't be reached at all.
+        case confirming(Ride?)
         /// The rider closed the sheet.
         case canceled
         case failed(String)
     }
 
     var rides = RidesService()
+
+    /// Stripe's sheet is on screen. Nothing may close it from outside (see `RootView`).
+    @MainActor private(set) static var isPresentingSheet = false
+    /// Rides Stripe took the payment for that the backend hasn't confirmed yet, so no screen offers to pay again.
+    @MainActor private(set) static var confirming: Set<Ride.ID> = []
 
     @MainActor
     func pay(rideID: Ride.ID) async -> Outcome {
@@ -27,7 +35,7 @@ struct RidePaymentFlow {
             let result = await present(makeSheet(info))
             switch result {
             case .completed:
-                return .paid(try await waitForAuthorization(rideID))
+                return await confirmPayment(rideID)
             case .canceled:
                 return .canceled
             case let .failed(error):
@@ -60,19 +68,36 @@ struct RidePaymentFlow {
         guard let presenter = Self.topViewController() else {
             return .failed(error: APIError.invalidResponse)
         }
+        Self.isPresentingSheet = true
+        defer { Self.isPresentingSheet = false }
         return await withCheckedContinuation { continuation in
             sheet.present(from: presenter) { result in continuation.resume(returning: result) }
         }
     }
 
-    /// Stripe has usually held the money by the time the sheet closes, but give it a few seconds.
-    private func waitForAuthorization(_ rideID: Ride.ID) async throws -> Ride {
-        var ride = try await rides.syncPayment(rideID)
-        for _ in 0..<3 where ride.status == .awaitingPayment {
-            try await Task.sleep(for: .seconds(1))
-            ride = try await rides.syncPayment(rideID)
+    /// Asks the backend to check the payment with Stripe. Only for after Stripe said it went through, so an
+    /// error here (no connection, a server hiccup) means "not known yet", never "not paid".
+    @MainActor
+    func confirmPayment(_ rideID: Ride.ID, attempts: Int = 4, delay: Duration = .seconds(1)) async -> Outcome {
+        Self.confirming.insert(rideID)
+        var latest: Ride?
+        for attempt in 0..<attempts {
+            if attempt > 0 { try? await Task.sleep(for: delay) }
+            guard let ride = try? await rides.syncPayment(rideID) else { continue }
+            latest = ride
+            switch ride.status {
+            case .awaitingPayment:
+                continue
+            case .expired, .cancelled, .declined:
+                // Closed before the payment arrived. The backend releases the hold.
+                Self.confirming.remove(rideID)
+                return .failed(t("booking.new.error_paid_too_late"))
+            default:
+                Self.confirming.remove(rideID)
+                return .paid(ride)
+            }
         }
-        return ride
+        return .confirming(latest)
     }
 
     @MainActor

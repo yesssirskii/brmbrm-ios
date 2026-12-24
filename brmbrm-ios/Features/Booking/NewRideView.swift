@@ -9,6 +9,7 @@ struct NewRideView: View {
     @State private var showDetails = false
     @State private var keyboardVisible = false
     @State private var picking: PickerTarget?
+    @Environment(\.dynamicTypeSize) private var textSize
 
     /// Which pin the map picker is choosing.
     private enum PickerTarget: String, Identifiable {
@@ -52,6 +53,7 @@ struct NewRideView: View {
             }
         }
         .task { await model.loadSchedule() }
+        .task(id: model.createdRide?.status) { await model.keepConfirmingPayment() }
         .sheet(isPresented: $showDetails) {
             CarInfoSheet(carID: model.car.car.id, driverID: model.car.driver.id)
         }
@@ -157,7 +159,8 @@ struct NewRideView: View {
                             Text(model.format(day, .dateTime.day()))
                                 .font(.title3.weight(.bold))
                         }
-                        .frame(width: 52, height: 64)
+                        .padding(.horizontal, 4)
+                        .frame(minWidth: 52, minHeight: 64)
                         .background(day == model.selectedDay ? Theme.brandRed : Color.white.opacity(0.08),
                                     in: RoundedRectangle(cornerRadius: 16))
                         .opacity(isWorking ? 1 : 0.35)
@@ -165,6 +168,7 @@ struct NewRideView: View {
                     .buttonStyle(.plain)
                     .disabled(!isWorking)
                     .accessibilityLabel(model.format(day, .dateTime.weekday(.wide).day().month(.wide)))
+                    .accessibilityAddTraits(day == model.selectedDay ? .isSelected : [])
                 }
             }
         }
@@ -209,7 +213,7 @@ struct NewRideView: View {
                 .foregroundStyle(Theme.textSecondary)
                 .frame(maxWidth: .infinity, minHeight: 44)
         case .loaded:
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 76), spacing: 8)], spacing: 8) {
+            LazyVGrid(columns: ChipStyle.gridColumns(textSize, minimum: 76), spacing: 8) {
                 ForEach(model.slots) { slot in
                     Button(model.format(slot.startsAt, .dateTime.hour().minute())) {
                         model.selectedSlot = slot
@@ -243,6 +247,7 @@ struct NewRideView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(model.meetingPoint == option ? .isSelected : [])
             }
 
             if model.meetingPoint != .riderComesToDriver {
@@ -353,6 +358,8 @@ struct NewRideView: View {
                     "time": model.format(deadline, .dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute()),
                     "hours": model.freeCancellationHours,
                 ]), systemImage: "arrow.uturn.backward.circle")
+                    // Never cut short: it's the rule the rider agrees to.
+                    .fixedSize(horizontal: false, vertical: true)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -424,5 +431,11 @@ struct ChipStyle: ButtonStyle {
             .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: 38)
             .background(isSelected ? Theme.brandRed : Color.white.opacity(0.08), in: Capsule())
             .opacity(configuration.isPressed ? 0.7 : 1)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// Columns for a grid of chips: wider at the accessibility text sizes, so times aren't cut to "10…".
+    static func gridColumns(_ textSize: DynamicTypeSize, minimum: CGFloat) -> [GridItem] {
+        [GridItem(.adaptive(minimum: textSize.isAccessibilitySize ? minimum * 2 : minimum), spacing: 8)]
     }
 }

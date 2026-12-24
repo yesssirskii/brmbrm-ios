@@ -9,13 +9,14 @@ struct SignUpView: View {
     @State private var lastName = ""
     @State private var username = ""
     @State private var email = ""
+    @State private var phone = ""
     @State private var password = ""
     @State private var agreedToTerms = false
     @State private var isLoading = false
     @State private var errorMessage: String?
     @FocusState private var focusedField: Field?
 
-    private enum Field { case firstName, lastName, username, email, password }
+    private enum Field { case firstName, lastName, username, email, phone, password }
 
     var body: some View {
         ScrollView {
@@ -71,6 +72,16 @@ struct SignUpView: View {
                             .autocorrectionDisabled()
                             .focused($focusedField, equals: .email)
                             .submitLabel(.next)
+                            .onSubmit { focusedField = .phone }
+
+                        FieldDivider()
+
+                        // Optional: it's what the "Call" button on a confirmed ride uses.
+                        FormTextField(placeholder: t("auth.signup.phone"), text: $phone)
+                            .textContentType(.telephoneNumber)
+                            .keyboardType(.numbersAndPunctuation) // unlike the phone pad, it has a Next key
+                            .focused($focusedField, equals: .phone)
+                            .submitLabel(.next)
                             .onSubmit { focusedField = .password }
 
                         FieldDivider()
@@ -86,6 +97,8 @@ struct SignUpView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(t("auth.signup.username_hint", ["rules": Username.rules]))
                             .foregroundStyle(username.isEmpty || Username.isValid(Username.normalize(username)) ? Theme.textSecondary : Theme.accentRed)
+                        Text(t("auth.signup.phone_hint"))
+                            .foregroundStyle(cleanPhone.map(PhoneNumber.isValid) ?? true ? Theme.textSecondary : Theme.accentRed)
                         Text(t("auth.password_rule"))
                             .foregroundStyle(password.isEmpty || password.count >= 8 ? Theme.textSecondary : Theme.accentRed)
                     }
@@ -173,6 +186,8 @@ struct SignUpView: View {
         .padding(.bottom, 8)
     }
 
+    private var cleanPhone: String? { PhoneNumber.normalize(phone) }
+
     private func signUp() {
         guard !isLoading else { return }
         let first = firstName.trimmingCharacters(in: .whitespaces)
@@ -186,6 +201,8 @@ struct SignUpView: View {
             errorMessage = t("auth.username_error", ["rules": Username.rules])
         } else if !trimmedEmail.contains("@") {
             errorMessage = t("auth.signup.error_email")
+        } else if let cleanPhone, !PhoneNumber.isValid(cleanPhone) {
+            errorMessage = t("profile.error_phone")
         } else if password.count < 8 {
             errorMessage = t("auth.signup.error_password")
         } else if !agreedToTerms {
@@ -199,7 +216,7 @@ struct SignUpView: View {
                 do {
                     try await session.register(RegisterRequest(
                         email: trimmedEmail, username: cleanUsername, password: password, firstName: first, lastName: last,
-                        phoneNumber: nil, role: role))
+                        phoneNumber: cleanPhone, role: role))
                 } catch {
                     errorMessage = error.localizedDescription
                 }
