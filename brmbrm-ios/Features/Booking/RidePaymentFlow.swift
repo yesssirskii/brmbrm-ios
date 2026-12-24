@@ -26,7 +26,12 @@ struct RidePaymentFlow {
     /// Stripe's sheet is on screen. Nothing may close it from outside (see `RootView`).
     @MainActor private(set) static var isPresentingSheet = false
     /// Rides Stripe took the payment for that the backend hasn't confirmed yet, so no screen offers to pay again.
-    @MainActor private(set) static var confirming: Set<Ride.ID> = []
+    /// Kept on the phone, so it survives the app being closed right after paying.
+    @MainActor private(set) static var confirming: Set<Ride.ID> {
+        get { Set((UserDefaults.standard.stringArray(forKey: confirmingKey) ?? []).compactMap(UUID.init(uuidString:))) }
+        set { UserDefaults.standard.set(newValue.map(\.uuidString), forKey: confirmingKey) }
+    }
+    private static let confirmingKey = "ridesConfirmingPayment"
 
     @MainActor
     func pay(rideID: Ride.ID) async -> Outcome {
@@ -39,10 +44,22 @@ struct RidePaymentFlow {
             case .canceled:
                 return .canceled
             case let .failed(error):
+                // The sheet also fails when the ride is paid already, or when the answer to a payment got lost.
+                if await isHeld(info) { return await confirmPayment(rideID) }
                 return .failed(error.localizedDescription)
             }
         } catch {
             return .failed(error.localizedDescription)
+        }
+    }
+
+    /// Whether Stripe has the money, whatever the sheet said.
+    @MainActor
+    private func isHeld(_ info: PaymentSheetInfo) async -> Bool {
+        await withCheckedContinuation { continuation in
+            STPAPIClient.shared.retrievePaymentIntent(withClientSecret: info.clientSecret) { intent, _ in
+                continuation.resume(returning: intent?.status == .requiresCapture || intent?.status == .succeeded)
+            }
         }
     }
 

@@ -260,6 +260,8 @@ struct StatusChip: View {
     let status: RideStatus
     /// Shows "Timed out" instead of "Cancelled" for a ride the backend closed (`Ride.isTimedOut`).
     var isTimedOut = false
+    /// Paid, but the backend hasn't confirmed it yet.
+    var isConfirmingPayment = false
 
     var body: some View {
         Text(title)
@@ -272,7 +274,7 @@ struct StatusChip: View {
 
     private var title: String {
         switch status {
-        case .awaitingPayment: t("ride.status.awaiting_payment")
+        case .awaitingPayment: isConfirmingPayment ? t("ride.status.confirming_payment") : t("ride.status.awaiting_payment")
         case .requested: t("ride.status.requested")
         case .confirmed: t("ride.status.confirmed")
         case .inProgress: t("ride.status.in_progress")

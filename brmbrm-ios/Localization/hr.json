@@ -253,6 +253,7 @@
   "ride": {
     "status": {
       "awaiting_payment": "Čeka plaćanje",
+      "confirming_payment": "Potvrđujemo plaćanje",
       "requested": "Zatraženo",
       "confirmed": "Potvrđeno",
       "in_progress": "U tijeku",
@@ -312,6 +313,7 @@
     "meeting_undecided": "{{title}}. Još nije dogovoreno.",
     "payment_status": {
       "pending": "Cijena · plaćanje nije dovršeno",
+      "confirming": "Cijena · potvrđujemo plaćanje",
       "authorized": "Cijena · rezervirano, još nije naplaćeno",
       "captured": "Cijena · plaćeno",
       "voided": "Cijena · otpušteno, ništa nije naplaćeno",

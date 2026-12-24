@@ -142,6 +142,28 @@ final class AppStoreReadinessTests: XCTestCase {
         XCTAssertFalse(model.isConfirmingPayment)
     }
 
+    func testARideBeingConfirmedIsRememberedAfterTheAppCloses() async {
+        let id = UUID()
+        StubServer.handler = { _ in (502, "") }
+        let flow = RidePaymentFlow(rides: RidesService(api: api))
+        _ = await flow.confirmPayment(id, attempts: 1)
+        XCTAssertEqual(UserDefaults.standard.stringArray(forKey: "ridesConfirmingPayment")?.contains(id.uuidString), true)
+
+        let paid = String(decoding: try! JSONEncoder.api.encode(Ride.sample(status: .requested)), as: UTF8.self)
+        StubServer.handler = { _ in (200, paid) }
+        _ = await flow.confirmPayment(id, attempts: 1)
+        XCTAssertEqual(UserDefaults.standard.stringArray(forKey: "ridesConfirmingPayment")?.contains(id.uuidString), false)
+    }
+
+    func testTheChosenLanguageIsPassedOnToTheSystem() {
+        let before = UserDefaults.standard.object(forKey: "AppleLanguages")
+        defer { UserDefaults.standard.set(before, forKey: "AppleLanguages") }
+        Localizer.shared.language = .hr
+        XCTAssertEqual(Locale.preferredLanguages.first?.hasPrefix("hr"), true)
+        Localizer.shared.language = .en
+        XCTAssertEqual(Locale.preferredLanguages.first?.hasPrefix("en"), true)
+    }
+
     // MARK: Login
 
     private func saveTokens() {
