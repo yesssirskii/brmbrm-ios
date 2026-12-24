@@ -1,0 +1,3 @@
+/* The permission questions in Croatian. The English ones are in the target's build settings (INFOPLIST_KEY_…). */
+"NSLocationWhenInUseUsageDescription" = "BrmBrm koristi tvoju lokaciju da pokaže aute u blizini, postavi mjesto preuzimanja za vožnju i, ako voziš, postavi gdje su tvoji auti.";
+"NSCameraUsageDescription" = "BrmBrm koristi kameru samo ako pri plaćanju odlučiš skenirati karticu.";
