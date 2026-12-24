@@ -322,7 +322,7 @@
 				BRMBRM_API_URL = "https://brmbrm-dev.up.railway.app";
 				CODE_SIGN_ENTITLEMENTS = "brmbrm-ios/brmbrm-ios.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEVELOPMENT_TEAM = 5H7T3AKKZY;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -526,7 +526,7 @@
 				BRMBRM_API_URL = "http://M2-MacBook-Air.local:5105";
 				CODE_SIGN_ENTITLEMENTS = "brmbrm-ios/brmbrm-ios.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEVELOPMENT_TEAM = 5H7T3AKKZY;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -566,7 +566,7 @@
 				BRMBRM_API_URL = "https://api.brmbrmapp.com";
 				CODE_SIGN_ENTITLEMENTS = "brmbrm-ios/brmbrm-ios.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEVELOPMENT_TEAM = 5H7T3AKKZY;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -733,7 +733,7 @@
 				BRMBRM_API_URL = "https://brmbrm-dev.up.railway.app";
 				CODE_SIGN_ENTITLEMENTS = "brmbrm-ios/brmbrm-ios.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEVELOPMENT_TEAM = 5H7T3AKKZY;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
